@@ -6,7 +6,7 @@ import { execa } from 'execa';
 export interface Runner {
   name: string;
   path: string;
-  type: 'proton' | 'wine';
+  type: 'proton' | 'wine' | 'native';
 }
 
 const HEROIC_CONFIG_PATH = path.join(app.getPath('home'), '.config', 'heroic');
@@ -47,6 +47,10 @@ interface HeroicSideloadLibrary {
 }
 
 export async function getRunners(): Promise<Runner[]> {
+  if (process.platform === 'win32') {
+    return [{ name: 'Windows (Native)', path: 'native-windows', type: 'native' }];
+  }
+
   const runners: Runner[] = [];
   const toolsPath = HEROIC_TOOLS_PATH;
 
@@ -149,6 +153,21 @@ export async function runExecutable(
   pfxPath: string,
   onOutput?: (chunk: string) => void,
 ) {
+    if (runner.type === 'native') {
+      console.log(`Executing natively on Windows: ${executablePath}`);
+      const subprocess = execa(executablePath, [], {
+        cwd: path.dirname(executablePath),
+        all: true,
+        windowsHide: false,
+      });
+      subprocess.all?.on('data', (chunk: Buffer | string) => {
+        const text = chunk.toString();
+        if (text.length > 0) onOutput?.(text);
+      });
+      await subprocess;
+      return;
+    }
+
     const env: NodeJS.ProcessEnv = {
         ...process.env,
         STEAM_COMPAT_DATA_PATH: pfxPath,
