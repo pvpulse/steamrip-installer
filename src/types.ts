@@ -1,7 +1,7 @@
 export interface Runner {
   name: string;
   path: string;
-  type: 'proton' | 'wine';
+  type: 'proton' | 'wine' | 'native';
 }
 
 export interface GameInfo {
