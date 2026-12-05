@@ -63,7 +63,7 @@ export const Wizard = () => {
               />
             )}
 
-            {step === 4 && <StepFinish Path={installedPath} />}
+            {step === 4 && <StepFinish Path={installedPath} executable={selectedExecutable} showHeroic={selectedRunner?.type !== "native"} />}
           </CardContent>
         </Card>
       </div>

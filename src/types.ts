@@ -1,7 +1,7 @@
 export interface Runner {
   name: string;
   path: string;
-  type: 'proton' | 'wine';
+  type: 'proton' | 'wine' | 'native';
 }
 
 export interface GameInfo {
@@ -53,6 +53,7 @@ declare global {
       selectDirectory(): Promise<GameInfo | null>;
       installGame(payload: InstallGamePayload): Promise<InstallGameResult>;
       openHeroic(): Promise<void>;
+      launchGame(gamePath: string, executable: string): Promise<void>;
       onInstallProgress(callback: (progress: InstallProgress) => void): () => void;
       onInstallLog(callback: (log: string) => void): () => void;
     };

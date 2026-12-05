@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('api', {
   installGame: (payload: InstallGamePayload): Promise<InstallGameResult> =>
     ipcRenderer.invoke('install-game', payload),
   openHeroic: () => ipcRenderer.invoke('open-heroic'),
+  launchGame: (gamePath: string, executable: string) =>
+    ipcRenderer.invoke('launch-game', gamePath, executable),
   onInstallProgress: (callback: (progress: InstallProgress) => void) => {
     const subscription = (_event: unknown, value: InstallProgress) => callback(value);
     ipcRenderer.on('install-progress', subscription);

@@ -40,6 +40,9 @@ export const StepConfig = ({ gameInfo, onNext }: StepConfigProps) => {
       try {
         const foundRunners = await window.api.getRunners();
         setRunners(foundRunners);
+        if (foundRunners[0]?.type === 'native') {
+          setAddToHeroic(false);
+        }
         if (foundRunners.length > 0) {
           // Prefer proton-ge or newest proton
           setSelectedRunnerId(foundRunners[0].path);
@@ -111,7 +114,7 @@ export const StepConfig = ({ gameInfo, onNext }: StepConfigProps) => {
                 onValueChange={setSelectedRunnerId}
               >
                 <SelectTrigger className="w-full bg-zinc-900/50 border-zinc-700">
-                  <SelectValue placeholder="Select Proton/Wine Runner" />
+                  <SelectValue placeholder="Select compatibility tool" />
                 </SelectTrigger>
                 <SelectContent>
                   {runners.map((r) => (
@@ -130,13 +133,13 @@ export const StepConfig = ({ gameInfo, onNext }: StepConfigProps) => {
 
             {runners.length === 0 && !loadingRunners && (
               <p className="text-sm text-red-400 flex items-center gap-2">
-                <AlertCircle size={14} /> Please install Wine or Proton via
-                Heroic/Steam first.
+                <AlertCircle size={14} /> No compatible runner was detected for this operating system.
               </p>
             )}
           </div>
 
           {/* Heroic Option */}
+          {runners.find((runner) => runner.path === selectedRunnerId)?.type !== "native" && (
           <div className="flex items-center space-x-4 bg-zinc-900/30 p-4 rounded-lg border border-zinc-800 hover:border-purple-500/30 transition-colors">
             <Checkbox
               id="heroicCheck"
@@ -156,6 +159,7 @@ export const StepConfig = ({ gameInfo, onNext }: StepConfigProps) => {
               </p>
             </div>
           </div>
+          )}
 
           {/* Readme Section */}
           {gameInfo.readme && (
