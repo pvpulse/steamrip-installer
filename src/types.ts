@@ -53,6 +53,7 @@ declare global {
       selectDirectory(): Promise<GameInfo | null>;
       installGame(payload: InstallGamePayload): Promise<InstallGameResult>;
       openHeroic(): Promise<void>;
+      launchGame(gamePath: string, executable: string): Promise<void>;
       onInstallProgress(callback: (progress: InstallProgress) => void): () => void;
       onInstallLog(callback: (log: string) => void): () => void;
     };
