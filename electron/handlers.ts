@@ -111,10 +111,14 @@ export function setupHandlers() {
           };
         }
 
-        await fs.chmod(destExePath, '755');
+        if (runner.type !== 'native') {
+          await fs.chmod(destExePath, '755');
+        }
 
         const pfxPath = path.join(destPath, 'pfx');
-        await fs.ensureDir(pfxPath);
+        if (runner.type !== 'native') {
+          await fs.ensureDir(pfxPath);
+        }
 
         sender.send('install-progress', { stage: 'redist', message: 'Searching for redistributables...' });
         const redistDirs = [
@@ -154,7 +158,7 @@ export function setupHandlers() {
           }
         }
 
-        if (addToHeroicLib) {
+        if (addToHeroicLib && runner.type !== 'native') {
           sender.send('install-progress', { stage: 'heroic', message: 'Adding to Heroic Games Launcher...' });
           try {
             await addToHeroic(gameName, destPath, destExePath, runner, pfxPath);
@@ -164,6 +168,10 @@ export function setupHandlers() {
             console.error('Failed to add to heroic:', error);
             sender.send('install-log', `[ERROR] Failed to add to Heroic: ${message}\n`);
           }
+        }
+
+        if (addToHeroicLib && runner.type === 'native') {
+          sender.send('install-log', '> Skipped Heroic integration on Windows; Linux-specific runner configuration is not applicable.\\n');
         }
 
         sender.send('install-progress', { stage: 'done', message: 'Installation complete!' });
