@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { CheckCircle, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -17,6 +18,14 @@ export const StepFinish = ({ Path, executable, showHeroic = true }: Props) => {
       alert(`Could not launch the game: ${message}`);
     }
   };
+  useEffect(() => {
+    if (showHeroic) return;
+    window.api.launchGame(Path, executable).catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : String(error);
+      alert(`Automatic launch failed: ${message}`);
+    });
+  }, [Path, executable, showHeroic]);
+
   const handleOpenHeroic = async () => {
     try {
       await window.api.openHeroic();
@@ -57,7 +66,7 @@ export const StepFinish = ({ Path, executable, showHeroic = true }: Props) => {
       </div> : <div className="pt-4">
         <Button onClick={handleLaunchGame} size="lg" className="bg-purple-600 hover:bg-purple-500 text-lg px-8 py-6 h-auto gap-3">
           <ExternalLink className="w-6 h-6" />
-          Launch Game
+          Launch Game Again
         </Button>
       </div>}
     </div>
