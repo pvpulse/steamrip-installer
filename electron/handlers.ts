@@ -1,5 +1,5 @@
 import { exec } from 'child_process';
-import { dialog, ipcMain } from 'electron';
+import { dialog, ipcMain, shell } from 'electron';
 import path from 'path';
 import fs from 'fs-extra';
 import { getRunners, moveGameFolder, runExecutable, Runner, addToHeroic } from './utils/runner';
@@ -193,6 +193,18 @@ export function setupHandlers() {
       }
     },
   );
+
+  ipcMain.handle('launch-game', async (_event, gamePath: string, executable: string) => {
+    if (process.platform !== 'win32') {
+      throw new Error('Native game launching is only available on Windows.');
+    }
+    const executablePath = path.resolve(gamePath, executable);
+    if (!executablePath.toLowerCase().endsWith('.exe') || !await fs.pathExists(executablePath)) {
+      throw new Error('The selected game executable could not be found.');
+    }
+    const error = await shell.openPath(executablePath);
+    if (error) throw new Error(error);
+  });
 
   ipcMain.handle('open-heroic', async () => {
     exec('heroic', (error) => {
