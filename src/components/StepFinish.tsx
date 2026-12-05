@@ -4,9 +4,10 @@ import { CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 interface Props {
   Path: string;
+  showHeroic?: boolean;
 }
 
-export const StepFinish = ({ Path }: Props) => {
+export const StepFinish = ({ Path, showHeroic = true }: Props) => {
   const handleOpenHeroic = async () => {
     try {
       await window.api.openHeroic();
@@ -35,7 +36,7 @@ export const StepFinish = ({ Path }: Props) => {
         </CardDescription>
       </CardHeader>
 
-      <div className="pt-4">
+      {showHeroic && <div className="pt-4">
         <Button
           onClick={handleOpenHeroic}
           size="lg"
@@ -44,7 +45,7 @@ export const StepFinish = ({ Path }: Props) => {
           <ExternalLink className="w-6 h-6" />
           Open Heroic Games Launcher
         </Button>
-      </div>
+      </div>}
     </div>
   );
 };
