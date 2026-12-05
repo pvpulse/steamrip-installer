@@ -5,9 +5,18 @@ import { CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 interface Props {
   Path: string;
   showHeroic?: boolean;
+  executable: string;
 }
 
-export const StepFinish = ({ Path, showHeroic = true }: Props) => {
+export const StepFinish = ({ Path, executable, showHeroic = true }: Props) => {
+  const handleLaunchGame = async () => {
+    try {
+      await window.api.launchGame(Path, executable);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      alert(`Could not launch the game: ${message}`);
+    }
+  };
   const handleOpenHeroic = async () => {
     try {
       await window.api.openHeroic();
@@ -36,7 +45,7 @@ export const StepFinish = ({ Path, showHeroic = true }: Props) => {
         </CardDescription>
       </CardHeader>
 
-      {showHeroic && <div className="pt-4">
+      {showHeroic ? <div className="pt-4">
         <Button
           onClick={handleOpenHeroic}
           size="lg"
@@ -44,6 +53,11 @@ export const StepFinish = ({ Path, showHeroic = true }: Props) => {
         >
           <ExternalLink className="w-6 h-6" />
           Open Heroic Games Launcher
+        </Button>
+      </div> : <div className="pt-4">
+        <Button onClick={handleLaunchGame} size="lg" className="bg-purple-600 hover:bg-purple-500 text-lg px-8 py-6 h-auto gap-3">
+          <ExternalLink className="w-6 h-6" />
+          Launch Game
         </Button>
       </div>}
     </div>
