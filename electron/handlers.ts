@@ -171,7 +171,7 @@ export function setupHandlers() {
         }
 
         if (addToHeroicLib && runner.type === 'native') {
-          sender.send('install-log', '> Skipped Heroic integration on Windows; Linux-specific runner configuration is not applicable.\\n');
+          sender.send('install-log', '> Skipped Heroic integration on Windows; Linux-specific runner configuration is not applicable.\n');
         }
 
         sender.send('install-progress', { stage: 'done', message: 'Installation complete!' });
